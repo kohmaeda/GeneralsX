@@ -859,8 +859,10 @@ StateReturnType AIStateMachine::updateStateMachine()
 
 	if (m_temporaryState)
 	{
+		State *temporaryState = m_temporaryState;
+
 		// execute this state
-		StateReturnType status = m_temporaryState->update();
+		StateReturnType status = temporaryState->update();
 		if (m_temporaryStateFramEnd < TheGameLogic->getFrame()) {
 			// ran out of time.
 			if (status == STATE_CONTINUE) {
@@ -878,8 +880,12 @@ StateReturnType AIStateMachine::updateStateMachine()
 
 			return status;
 		}
-		m_temporaryState->onExit(EXIT_NORMAL);
-		m_temporaryState = nullptr;
+		// GeneralsX @bugfix kohmaeda 22/08/2026 Avoid dereferencing a temporary state that was cleared or replaced during update. Fixes #265
+		if (m_temporaryState == temporaryState)
+		{
+			temporaryState->onExit(EXIT_NORMAL);
+			m_temporaryState = nullptr;
+		}
 	}
 	StateReturnType retType = StateMachine::updateStateMachine();
 
